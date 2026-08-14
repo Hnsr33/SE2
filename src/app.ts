@@ -1,5 +1,7 @@
 // SOLID Principles:
 
+import logger from "./util/logger";
+
 // Single Responsibility Principle (SRP)
 // Open /Closed Principle (OCP)
 // Liskov Substitution Principle (LSP)
@@ -14,17 +16,28 @@ export interface Order{
 export class OrderManagement{
     // get orders, store orders, add orders
     private orders: Order[] = [];
-    constructor(private validator: IValidator, private calculator: ICalculator) {}
+    constructor(private validator: IValidator, private calculator: ICalculator) {
+        logger.debug("OrderManagement instance created");
+    }
     getOrders(){
         return this.orders;
     }
     addOrder(item: string, price: number){
-        const order: Order = { id: this.orders.length + 1, item, price };
-        this.validator.validate(order);
-        this.orders.push(order);
+        try{
+            const order: Order = { id: this.orders.length + 1, item, price };
+            this.validator.validate(order);
+            this.orders.push(order);
+        }
+        catch (error: any) {
+            throw new Error("[OrderManagement] Error adding order: " + error.message);
+        }
     }
     getOrder(id: number){
-        return this.getOrders().find(order => order.id === id);
+        const order = this.getOrders().find(order => order.id === id);
+        if (!order) {
+            logger.warn(`Order with ID ${id} not found.`);
+        }
+        return order;
     }
     getRevenue(){
         return this.calculator.getRevenue(this.getOrders());
@@ -77,13 +90,14 @@ export class ItemValidator implements IValidator, IPossibleItems{
     validate(order: Order) {
         if (!ItemValidator.possibleItems.includes(order.item)) {
             throw new Error(`Invalid item. Must be one of: ${ItemValidator.possibleItems.join(", ")}`);
-        }
+        } 
     }
 }
 
 export class MaxPriceValidator implements IValidator{
     validate(order: Order) {
         if (order.price > 100) {
+            logger.error(`Invalid price for item ${order.item}`);
             throw new Error("Invalid price. Must not exceed 100.");
         }
     }
@@ -112,4 +126,3 @@ export class FinanceCalculator implements ICalculator{
         return orders.length === 0 ? 0 : this.getRevenue(orders) / orders.length;
     }
 }
-
