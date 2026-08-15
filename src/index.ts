@@ -1,3 +1,4 @@
+/*
 import { FinanceCalculator, ItemValidator, MaxPriceValidator, OrderManagement, PriceValidator, Validator } from "./app";
 import logger from "./util/logger";
 
@@ -42,3 +43,14 @@ logger.info("Order with ID 2: %o", fetchedOrder);
 const nonExistentId = 10;
 const nonExistentOrder = orderManager.getOrder(nonExistentId);
 logger.info("Order with ID 10 (non-existent):" + nonExistentOrder);
+*/
+import logger from "./util/logger";
+import { readCSVFile } from "./util/parser";
+
+async function main() {
+  const data = await readCSVFile("orders.csv");
+  // for each row in data, log the row
+  data.forEach(row => logger.info(row));
+}
+
+main();

@@ -1,3 +1,4 @@
+/*
 // SOLID Principles:
 
 import logger from "./util/logger";
@@ -126,3 +127,4 @@ export class FinanceCalculator implements ICalculator{
         return orders.length === 0 ? 0 : this.getRevenue(orders) / orders.length;
     }
 }
+*/
