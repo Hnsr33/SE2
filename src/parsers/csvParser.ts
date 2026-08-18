@@ -15,7 +15,10 @@ export async function readCSVFile(filePath: string, includeHeader: boolean = fal
         trim: true,
         skip_empty_lines: true
       }, (err, records: string[][]) => {
-        if (err) reject(err);
+        if (err) {
+          reject(err);
+          return;
+        }
         if (!includeHeader) {
           records.shift(); // Remove header row if not needed
         }
@@ -37,7 +40,10 @@ export async function writeCSVFile(filePath: string, data: string[][]): Promise<
   try {
     const csvContent = await new Promise<string>((resolve, reject) => {
       csvStringify(data, (err, output) => {
-        if (err) reject(err);
+        if (err) {
+          reject(err);
+          return;
+        } 
         resolve(output);
       });
     });

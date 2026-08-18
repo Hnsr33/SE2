@@ -45,12 +45,24 @@ const nonExistentOrder = orderManager.getOrder(nonExistentId);
 logger.info("Order with ID 10 (non-existent):" + nonExistentOrder);
 */
 import logger from "./util/logger";
-import { readCSVFile } from "./util/parser";
+
+import { readCSVFile } from "./parsers/csvParser";
+import { readJSONFile } from "./parsers/jsonParser";
+import { readXMLFile } from "./parsers/xmlParser";
 
 async function main() {
-  const data = await readCSVFile("orders.csv");
-  // for each row in data, log the row
-  data.forEach(row => logger.info(row));
+  const csvData = await readCSVFile("src/data/cake orders.csv");
+  const jsonData = await readJSONFile("src/data/book orders.json");
+  const xmlData = await readXMLFile("src/data/toy orders.xml");
+
+  logger.info("CSV DATA");
+  csvData.forEach(row => logger.info(row));
+
+  logger.info("JSON DATA");
+  logger.info(JSON.stringify(jsonData, null, 2));
+
+  logger.info("XML DATA");
+  logger.info(JSON.stringify(xmlData, null, 2));
 }
 
 main();
