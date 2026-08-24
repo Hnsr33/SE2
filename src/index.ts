@@ -49,8 +49,49 @@ import logger from "./util/logger";
 import { readCSVFile } from "./parsers/csvParser";
 import { readJSONFile } from "./parsers/jsonParser";
 import { readXMLFile } from "./parsers/xmlParser";
+import { CakeBuilder } from "./models/builders/cake.builder";
+import { BookBuilder } from "./models/builders/book.builder";
+import { ToyBuilder } from "./models/builders/toy.builder";
 
 async function main() {
+  const cakeBuilder = new CakeBuilder();
+  const bookBuilder = new BookBuilder();
+  const toyBuilder = new ToyBuilder();
+
+  const cake = cakeBuilder.setType("Birthday")
+    .setFlavor("Chocolate")
+    .setFilling("Vanilla Cream")
+    .setSize("Medium")
+    .setLayers("2")
+    .setFrostingType("Buttercream")
+    .setFrostingFlavor("Chocolate")
+    .setDecorationType("Sprinkles")
+    .setDecorationColor("Rainbow")
+    .setCustomMessage("Happy Birthday!")
+    .setShape("Round")
+    .setAllergies("None")
+    .setSpecialIngredients("None")
+    .setPackagingType("Box")
+    .build();
+
+  const book = bookBuilder.setBookTitle("The Great Gatsby")
+    .setAuthor("F. Scott Fitzgerald")
+    .setGenre("Fiction")
+    .setFormat("Hardcover")
+    .setLanguage("English")
+    .setPublisher("Scribner")
+    .setSpecialEdition("First Edition")
+    .setPackaging("Box")
+    .build();
+
+  const toy = toyBuilder.setType("Action Figure")
+    .setAgeGroup("8+")
+    .setBrand("Hasbro")
+    .setMaterial("Plastic")
+    .setBatteryRequired("No")
+    .setEducational("Yes")
+    .build();
+
   const csvData = await readCSVFile("src/data/cake orders.csv");
   const jsonData = await readJSONFile("src/data/book orders.json");
   const xmlData = await readXMLFile("src/data/toy orders.xml");
@@ -63,6 +104,10 @@ async function main() {
 
   logger.info("XML DATA");
   logger.info(JSON.stringify(xmlData, null, 2));
+
+  logger.info(cake);
+  logger.info(book);
+  logger.info(toy);
 }
 
 main();
