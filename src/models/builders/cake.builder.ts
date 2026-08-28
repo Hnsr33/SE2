@@ -17,6 +17,10 @@ export class CakeBuilder {
     private specialIngredients!: string;
     private packagingType!: string;
 
+    public static newBuilder(): CakeBuilder {
+        return new CakeBuilder();
+    }
+
     public setType(type: string): CakeBuilder {
         this.type = type;
         return this;
@@ -98,16 +102,16 @@ export class CakeBuilder {
             this.frostingFlavor,
             this.decorationType,
             this.decorationColor,
-            this.customMessage,
+            // this.customMessage,
             this.shape,
             this.allergies,
             this.specialIngredients,
             this.packagingType,
         ];
-        for (const field of requiredFields) {
+        for (const [name, field] of Object.entries(requiredFields)) {
             if (typeof field !== "string" || field.trim() === "") {
                 logger.error("CakeBuilder: Missing required field when building Cake object.");
-                throw new Error("All fields must be set before building the Cake object.");
+                throw new Error("All required fields must be set before building the Cake object.");
             }
         }
         return new Cake(

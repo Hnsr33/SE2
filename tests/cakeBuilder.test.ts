@@ -1,5 +1,5 @@
 import { CakeBuilder } from "../src/models/builders/cake.builder";
-import { ItemCategory } from "../src/models/item.model";
+import { ItemCategory } from "../src/models/IItem";
 import { describe, expect, test } from "@jest/globals";
 
 describe("CakeBuilder", () => {

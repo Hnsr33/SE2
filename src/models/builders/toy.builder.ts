@@ -9,6 +9,10 @@ export class ToyBuilder {
     private batteryRequired!: string;
     private educational!: string;
 
+    public static newBuilder(): ToyBuilder {
+        return new ToyBuilder();
+    }
+
     public setType(type: string): ToyBuilder {
         this.type = type;
         return this;
@@ -40,7 +44,7 @@ export class ToyBuilder {
     }
 
     public build(): Toy {
-        const fields = {
+        const requiredFields = {
             type: this.type,
             ageGroup: this.ageGroup,
             brand: this.brand,
@@ -49,10 +53,13 @@ export class ToyBuilder {
             educational: this.educational
         };
 
-        for (const [field, value] of Object.entries(fields)) {
+        for (const [field, value] of Object.entries(requiredFields)) {
             if (typeof value !== "string" || value.trim() === "") {
-                logger.error(`ToyBuilder: Missing required field when building Toy object: ${field}`);
-                throw new Error(`Missing required field: ${field}`);
+                logger.error(
+                    `ToyBuilder: Invalid or missing required field: ${field}`
+                );
+
+                throw new Error(`Invalid or missing required field: ${field}`);
             }
         }
 

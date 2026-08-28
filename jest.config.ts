@@ -9,7 +9,8 @@ const config: Config = {
   verbose: true,                        // Enables verbose output during testing
   collectCoverageFrom: [
     '<rootDir>/src/parsers/**/*.ts',
-    '<rootDir>/src/models/builders/**/*.ts'
+    '<rootDir>/src/models/builders/**/*.ts',
+    '<rootDir>/src/mappers/**/*.ts',
   ], // Specifies the files to collect coverage from
   collectCoverage: true,                // Enables code coverage collection
   coverageDirectory: 'coverage',        // Specifies the directory to output coverage files
