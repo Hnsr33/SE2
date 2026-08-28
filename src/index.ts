@@ -49,65 +49,79 @@ import logger from "./util/logger";
 import { readCSVFile } from "./parsers/csvParser";
 import { readJSONFile } from "./parsers/jsonParser";
 import { readXMLFile } from "./parsers/xmlParser";
-import { CakeBuilder } from "./models/builders/cake.builder";
-import { BookBuilder } from "./models/builders/book.builder";
-import { ToyBuilder } from "./models/builders/toy.builder";
+
+import { CSVCakeMapper } from "./mappers/cake.mapper";
+import { CSVOrderMapper } from "./mappers/CSVOrder.mapper";
+
+import { JSONBookMapper } from "./mappers/book.mapper";
+import { JSONOrderMapper } from "./mappers/JSONOrder.mapper";
+
+import { XMLToyMapper } from "./mappers/toy.mapper";
+import { XMLOrderMapper } from "./mappers/TOYOrder.mapper";
+
 
 async function main() {
-  const cakeBuilder = new CakeBuilder();
-  const bookBuilder = new BookBuilder();
-  const toyBuilder = new ToyBuilder();
 
-  const cake = cakeBuilder.setType("Birthday")
-    .setFlavor("Chocolate")
-    .setFilling("Vanilla Cream")
-    .setSize("Medium")
-    .setLayers("2")
-    .setFrostingType("Buttercream")
-    .setFrostingFlavor("Chocolate")
-    .setDecorationType("Sprinkles")
-    .setDecorationColor("Rainbow")
-    .setCustomMessage("Happy Birthday!")
-    .setShape("Round")
-    .setAllergies("None")
-    .setSpecialIngredients("None")
-    .setPackagingType("Box")
-    .build();
+    // CSV / Cake
+    const csvData = await readCSVFile("src/data/cake orders.csv");
 
-  const book = bookBuilder.setBookTitle("The Great Gatsby")
-    .setAuthor("F. Scott Fitzgerald")
-    .setGenre("Fiction")
-    .setFormat("Hardcover")
-    .setLanguage("English")
-    .setPublisher("Scribner")
-    .setSpecialEdition("First Edition")
-    .setPackaging("Box")
-    .build();
+    const cakeMapper = new CSVCakeMapper();
+    const csvOrderMapper = new CSVOrderMapper(cakeMapper);
 
-  const toy = toyBuilder.setType("Action Figure")
-    .setAgeGroup("8+")
-    .setBrand("Hasbro")
-    .setMaterial("Plastic")
-    .setBatteryRequired("No")
-    .setEducational("Yes")
-    .build();
+    const cakeOrders = csvData.map(row =>
+        csvOrderMapper.map(row)
+    );
 
-  const csvData = await readCSVFile("src/data/cake orders.csv");
-  const jsonData = await readJSONFile("src/data/book orders.json");
-  const xmlData = await readXMLFile("src/data/toy orders.xml");
 
-  logger.info("CSV DATA");
-  csvData.forEach(row => logger.info(row));
+    // JSON / Book
+    const jsonData = await readJSONFile("src/data/book orders.json");
 
-  logger.info("JSON DATA");
-  logger.info(JSON.stringify(jsonData, null, 2));
+    if (!Array.isArray(jsonData)) {
+        throw new Error("Expected book orders JSON to contain an array");
+    }
 
-  logger.info("XML DATA");
-  logger.info(JSON.stringify(xmlData, null, 2));
+    const bookMapper = new JSONBookMapper();
+    const jsonOrderMapper = new JSONOrderMapper(bookMapper);
 
-  logger.info(cake);
-  logger.info(book);
-  logger.info(toy);
+    const bookOrders = jsonData.map(row =>
+        jsonOrderMapper.map(row)
+    );
+
+
+    // XML / Toy
+    const xmlData = await readXMLFile("src/data/toy orders.xml");
+
+    if (
+        !xmlData ||
+        typeof xmlData !== "object" ||
+        Array.isArray(xmlData)
+    ) {
+        throw new Error("Invalid XML data");
+    }
+
+    const xmlRoot = xmlData as Record<string, any>;
+    const toyRows = xmlRoot.data?.row;
+
+    if (!Array.isArray(toyRows)) {
+        throw new Error("Expected XML data.row to contain an array");
+    }
+
+    const toyMapper = new XMLToyMapper();
+    const xmlOrderMapper = new XMLOrderMapper(toyMapper);
+
+    const toyOrders = toyRows.map(row =>
+        xmlOrderMapper.map(row)
+    );
+
+
+    // Output
+    logger.info("CAKE ORDERS");
+    cakeOrders.forEach(order => logger.info("%o", order));
+
+    logger.info("BOOK ORDERS");
+    bookOrders.forEach(order => logger.info("%o", order));
+
+    logger.info("TOY ORDERS");
+    toyOrders.forEach(order => logger.info("%o", order));
 }
-
-main();
+ main();

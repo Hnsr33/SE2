@@ -1,6 +1,6 @@
 import { describe, expect, test } from "@jest/globals";
 import { BookBuilder } from "../src/models/builders/book.builder";
-import { ItemCategory } from "../src/models/item.model";
+import { ItemCategory } from "../src/models/IItem";
 
 describe("BookBuilder", () => {
     test("should build a Book correctly", () => {

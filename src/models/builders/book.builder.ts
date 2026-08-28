@@ -11,6 +11,10 @@ export class BookBuilder {
     private specialEdition!: string;
     private packaging!: string;
 
+    public static newBuilder(): BookBuilder {
+        return new BookBuilder();
+    }
+
     public setBookTitle(bookTitle: string): BookBuilder {
         this.bookTitle = bookTitle;
         return this;
@@ -52,35 +56,38 @@ export class BookBuilder {
     }
 
     public build(): Book {
-        const fields = {
-            bookTitle: this.bookTitle,
-            author: this.author,
-            genre: this.genre,
-            format: this.format,
-            language: this.language,
-            publisher: this.publisher,
-            specialEdition: this.specialEdition,
-            packaging: this.packaging,
-        };
+    const requiredFields = {
+        bookTitle: this.bookTitle,
+        author: this.author,
+        genre: this.genre,
+        format: this.format,
+        language: this.language,
+        publisher: this.publisher,
+        specialEdition: this.specialEdition,
+        packaging: this.packaging
+    };
 
-        for (const [field, value] of Object.entries(fields)) {
-            if (typeof value !== "string" || value.trim() === "") {
-                logger.error(`BookBuilder: Missing required field when building Book object: ${field}`);
-                throw new Error(`Missing required field: ${field}`);
-            }
+    for (const [field, value] of Object.entries(requiredFields)) {
+        if (typeof value !== "string" || value.trim() === "") {
+            logger.error(
+                `BookBuilder: Invalid or missing required field: ${field}`
+            );
+
+            throw new Error(`Invalid or missing required field: ${field}`);
         }
-
-        return new Book(
-            this.bookTitle,
-            this.author,
-            this.genre,
-            this.format,
-            this.language,
-            this.publisher,
-            this.specialEdition,
-            this.packaging
-        );
     }
+
+    return new Book(
+        this.bookTitle,
+        this.author,
+        this.genre,
+        this.format,
+        this.language,
+        this.publisher,
+        this.specialEdition,
+        this.packaging
+    );
+}
 }
 
 export default BookBuilder;
